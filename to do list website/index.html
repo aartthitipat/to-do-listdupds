@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Checklist - เช็กลิสต์รายวัน</title>
+    <meta name="description" content="เว็บแอปเช็กลิสต์รายวัน ช่วยติดตามงานที่ต้องทำในแต่ละวัน">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Login Screen -->
+        <div class="login-screen" id="loginScreen">
+            <div class="login-card">
+                <div class="login-logo">
+                    <span class="logo-icon">✓</span>
+                    <h1>Daily Checklist</h1>
+                </div>
+                <p class="login-subtitle">เช็กลิสต์รายวัน ติดตามงานได้ทุกที่</p>
+
+                <!-- Login/Register Tabs -->
+                <div class="auth-tabs">
+                    <button class="auth-tab active" id="loginTab" data-tab="login">เข้าสู่ระบบ</button>
+                    <button class="auth-tab" id="registerTab" data-tab="register">สมัครสมาชิก</button>
+                </div>
+
+                <!-- Login Form -->
+                <form class="auth-form" id="loginForm">
+                    <div class="form-group">
+                        <label for="loginUsername">ชื่อผู้ใช้</label>
+                        <input type="text" id="loginUsername" placeholder="กรอกชื่อผู้ใช้" required
+                            autocomplete="username">
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">รหัสผ่าน</label>
+                        <input type="password" id="loginPassword" placeholder="กรอกรหัสผ่าน" required
+                            autocomplete="current-password">
+                    </div>
+                    <p class="auth-error" id="loginError"></p>
+                    <button type="submit" class="auth-submit-btn">เข้าสู่ระบบ</button>
+                </form>
+
+                <!-- Register Form -->
+                <form class="auth-form hidden" id="registerForm">
+                    <div class="form-group">
+                        <label for="registerUsername">ชื่อผู้ใช้</label>
+                        <input type="text" id="registerUsername" placeholder="ตั้งชื่อผู้ใช้ (3-20 ตัวอักษร)" required
+                            minlength="3" maxlength="20" autocomplete="username">
+                    </div>
+                    <div class="form-group">
+                        <label for="registerPassword">รหัสผ่าน</label>
+                        <input type="password" id="registerPassword" placeholder="ตั้งรหัสผ่าน (4 ตัวขึ้นไป)" required
+                            minlength="4" autocomplete="new-password">
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmPassword">ยืนยันรหัสผ่าน</label>
+                        <input type="password" id="confirmPassword" placeholder="กรอกรหัสผ่านอีกครั้ง" required
+                            autocomplete="new-password">
+                    </div>
+                    <p class="auth-error" id="registerError"></p>
+                    <button type="submit" class="auth-submit-btn">สมัครสมาชิก</button>
+                </form>
+
+                <p class="login-note">ข้อมูลจะถูกบันทึกในเครื่องของคุณ<br>สามารถเข้าใช้งานได้โดยใช้รหัสเดิม</p>
+            </div>
+        </div>
+
+        <!-- Header -->
+        <header class="header hidden" id="mainHeader">
+            <div class="header-content">
+                <div class="logo">
+                    <span class="logo-icon">✓</span>
+                    <h1>Daily Checklist</h1>
+                </div>
+                <div class="header-actions">
+                    <div class="user-info" id="userInfo">
+                        <span class="user-avatar-text" id="userAvatarText">U</span>
+                        <span class="user-name" id="userName"></span>
+                    </div>
+                    <button class="logout-btn" id="logoutBtn" title="ออกจากระบบ">
+                        🚪
+                    </button>
+                    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+                        <span class="sun-icon">☀️</span>
+                        <span class="moon-icon">🌙</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content hidden" id="mainContent">
+            <!-- Progress Section -->
+            <section class="progress-section">
+                <div class="progress-header">
+                    <h2>ความคืบหน้าวันนี้</h2>
+                    <span class="progress-text" id="progressText">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <p class="progress-detail" id="progressDetail">ยังไม่มีงานสำหรับวันนี้</p>
+            </section>
+
+            <!-- Add Task Section -->
+            <section class="add-task-section">
+                <form class="add-task-form" id="addTaskForm">
+                    <input type="text" class="task-input" id="taskInput" placeholder="เพิ่มงานใหม่..."
+                        autocomplete="off" maxlength="200">
+                    <button type="submit" class="add-btn" id="addBtn">
+                        <span>+</span>
+                    </button>
+                </form>
+            </section>
+
+            <!-- Task Lists -->
+            <section class="tasks-section">
+                <!-- Today's Tasks -->
+                <div class="task-group" id="todayGroup">
+                    <div class="task-group-header">
+                        <h3>📅 วันนี้</h3>
+                        <button class="reset-btn" id="resetTodayBtn" title="รีเซ็ตงานวันนี้">
+                            🔄 รีเซ็ต
+                        </button>
+                    </div>
+                    <ul class="task-list" id="todayTasks"></ul>
+                    <p class="empty-message" id="todayEmpty">ยังไม่มีงานสำหรับวันนี้ เพิ่มงานใหม่กันเถอะ! 🚀</p>
+                </div>
+
+                <!-- Yesterday's Tasks -->
+                <div class="task-group" id="yesterdayGroup">
+                    <div class="task-group-header">
+                        <h3>📆 เมื่อวาน</h3>
+                    </div>
+                    <ul class="task-list" id="yesterdayTasks"></ul>
+                    <p class="empty-message" id="yesterdayEmpty">ไม่มีงานเมื่อวาน</p>
+                </div>
+
+                <!-- Other Dates Tasks -->
+                <div class="task-group" id="otherGroup">
+                    <div class="task-group-header">
+                        <h3>📋 วันอื่นๆ</h3>
+                        <button class="clear-old-btn" id="clearOldBtn" title="ลบงานเก่าทั้งหมด">
+                            🗑️ ลบทั้งหมด
+                        </button>
+                    </div>
+                    <ul class="task-list" id="otherTasks"></ul>
+                    <p class="empty-message" id="otherEmpty">ไม่มีงานจากวันอื่น</p>
+                </div>
+            </section>
+
+            <!-- Statistics Section -->
+            <section class="stats-section">
+                <h3>📊 สถิติย้อนหลัง 7 วัน</h3>
+                <div class="stats-grid" id="statsGrid"></div>
+                <div class="stats-summary" id="statsSummary"></div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer hidden" id="mainFooter">
+            <p>Made with ❤️ for productivity</p>
+        </footer>
+    </div>
+
+    <!-- Edit Modal -->
+    <div class="modal-overlay" id="editModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>แก้ไขงาน</h3>
+                <button class="modal-close" id="modalClose">&times;</button>
+            </div>
+            <form class="modal-form" id="editForm">
+                <input type="text" class="modal-input" id="editInput" placeholder="แก้ไขข้อความ..." maxlength="200">
+                <div class="modal-actions">
+                    <button type="button" class="modal-cancel" id="modalCancel">ยกเลิก</button>
+                    <button type="submit" class="modal-save">บันทึก</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
